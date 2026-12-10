@@ -1,0 +1,11 @@
+# FASTQ 전처리(STAR 정렬 + RSEM 정량)용 환경
+# conda env create -f environment-fastq.yml
+# conda activate rnaseq-fastq
+name: rnaseq-fastq
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - star
+  - rsem
+  - r-base   # merge_rsem_counts.R 실행용 (기본 패키지만 사용)

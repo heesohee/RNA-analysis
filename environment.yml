@@ -1,0 +1,28 @@
+# conda env create -f environment.yml
+# conda activate rnaseq-analysis
+name: rnaseq-analysis
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  # 공통
+  - r-base=4.4
+  - r-yaml
+  - r-ggplot2
+  - r-ggrepel
+  - r-patchwork
+  - r-pheatmap
+  - r-ragg
+  - r-openxlsx
+  # 통계 (Bioconductor)
+  - bioconductor-edger
+  - bioconductor-limma
+  - bioconductor-annotationdbi
+  - bioconductor-org.hs.eg.db
+  # 기능 분석
+  - bioconductor-clusterprofiler
+  - bioconductor-reactomepa
+  - bioconductor-enrichplot
+  - bioconductor-fgsea
+  - r-msigdbr
+# FASTQ 전처리 도구(STAR, RSEM)는 R 버전 요구가 달라 environment-fastq.yml 로 분리했다.

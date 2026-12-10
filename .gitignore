@@ -1,0 +1,18 @@
+# OS / editor
+.DS_Store
+.Rhistory
+.RData
+.Rproj.user/
+.ipynb_checkpoints/
+__pycache__/
+
+# 파이프라인 실행 결과 (README용 대표 그림은 docs/figures 에 따로 둔다)
+results/
+
+# 대용량 원본 데이터
+*.fastq
+*.fastq.gz
+*.fq.gz
+*.bam
+*.bai
+reference/
