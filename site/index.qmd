@@ -45,28 +45,28 @@ fmt_p <- function(p) sub("e-0?", " × 10<sup>-", sprintf("%.0e", p)) |> paste0("
    건강한 고령자에 비해 어떤 유전자, 어떤 기능이 달라져 있을까?
 3. **답**: 유전자 하나하나의 변화는 작지만, **미토콘드리아에서 에너지를 만드는 유전자들이 한꺼번에 줄어 있었습니다.**
 
-![근감소증에서 함께 늘거나 줄어든 유전자 묶음 (GSEA). 파랑 = 감소, 빨강 = 증가](assets/results/gsea_hallmark_nes.png){width=85%}
+![근감소증에서 함께 늘거나 줄어든 유전자 묶음 (GSEA). 파랑 = 감소, 빨강 = 증가](images/gsea_hallmark_nes.png){width=85%}
 
 ## 이렇게 분석했습니다
 
-::: {.steps}
-::: {.step}
+::: {.stage-grid}
+::: {.stage}
 <b>① 데이터 정리</b>
 <span>유전자 이름과 그룹 이름을 통일하고, 여러 데이터셋을 하나로 합칩니다.</span>
 :::
-::: {.step}
+::: {.stage}
 <b>② 정규화</b>
 <span>샘플마다 다른 sequencing 총량을 보정해 공정하게 비교할 수 있게 만듭니다.</span>
 :::
-::: {.step}
+::: {.stage}
 <b>③ DEG 분석</b>
 <span>유전자 약 1만 7천 개 각각에 대해 두 그룹의 차이를 통계 검정합니다.</span>
 :::
-::: {.step}
+::: {.stage}
 <b>④ 기능 분석</b>
 <span>달라진 유전자들을 "에너지 생산", "면역" 같은 기능 단위로 묶어 해석합니다.</span>
 :::
-::: {.step}
+::: {.stage}
 <b>⑤ 시각화</b>
 <span>결과를 volcano plot, heatmap 같은 그림으로 표현합니다.</span>
 :::

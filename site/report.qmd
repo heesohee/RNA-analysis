@@ -1,6 +1,11 @@
 ---
 title: "분석 결과 보고서"
 subtitle: "GSE111016: 근감소증 환자와 건강한 고령자의 근육 유전자 발현 비교"
+# 이 페이지는 bio-edu 사이트에도 그대로 실리므로 보기 설정을 문서 안에 둔다
+format:
+  html:
+    code-fold: true
+    code-summary: "코드 보기"
 ---
 
 ```{r}
@@ -83,12 +88,12 @@ gh <- "https://github.com/heesohee/RNA-analysis/blob/main/"
 유전자 `r format(nrow(counts_all), big.mark = ",")`개 중 발현량이 충분한 **`r format(nrow(logcpm), big.mark = ",")`개**를 분석에 사용했습니다(`filterByExpr`).
 TMM 정규화 후 샘플 간 발현 분포가 고르게 맞춰졌습니다(오른쪽 패널에서 선이 겹침).
 
-![](assets/results/qc_expression_density.png)
+![](images/qc_expression_density.png)
 
 **PCA**: 두 그룹이 뚜렷하게 나뉘지 않습니다.
 근감소증이 근육 전체의 발현 패턴을 바꿀 정도는 아니며, 차이는 일부 기능에 한정될 것으로 예상할 수 있습니다.
 
-![](assets/results/pca.png){width=80%}
+![](images/pca.png){width=80%}
 
 ## 3. 차등발현유전자 (DEG)
 
@@ -117,7 +122,7 @@ CHCHD10, MRPL34, NDUFS8, PTGES2 처럼 **변화 폭은 작지만(log2FC −0.2 ~
 ::: {.panel-tabset}
 ## 그림
 
-![](assets/results/volcano.png){width=85%}
+![](images/volcano.png){width=85%}
 
 ## 직접 탐색 (마우스를 올리면 유전자 이름)
 
@@ -159,7 +164,7 @@ datatable(deg[, c("gene", "logFC", "logCPM", "PValue", "FDR", "direction")],
 
 ### Heatmap 과 조직 혼입 가능성 {#contamination}
 
-![](assets/results/heatmap_top_deg.png){width=85%}
+![](images/heatmap_top_deg.png){width=85%}
 
 한 줄 = 유전자, 한 칸 = 샘플입니다. "증가" 유전자의 빨간색이 그룹 전체가 아니라 **몇몇 샘플(세로 줄)에 집중**되어 있습니다.
 피부(각질세포)와 지방세포의 대표 유전자로 샘플마다 점수를 매겨 확인했습니다.
@@ -203,18 +208,18 @@ flag_tbl <- flag_tbl[order(as.integer(gsub("\\D", "", flag_tbl$sample))), ]
 `r paste(sprintf("%s (%s)", flag_tbl$sample, flag_tbl$tissue), collapse = ", ")`.
 ORA 에서도 증가 목록은 "Keratinization", "intermediate filament" 처럼 근육과 무관한 기능으로 나옵니다.
 
-![](assets/results/ora_Reactome_dotplot.png){width=75%}
+![](images/ora_Reactome_dotplot.png){width=75%}
 
 **해석**: 근육 생검 바늘이 지나가며 **피부나 지방 조직이 일부 섞였을 가능성**이 있습니다.
 이 증가 신호는 근감소증의 생물학이라기보다 샘플 채취 과정의 영향일 수 있으며, [5장](#sensitivity)에서 이를 검증합니다.
 
-![대표 DEG 의 그룹별 실제 값. 몇몇 샘플만 매우 높은 유전자는 평균 차이가 커 보여도 대부분 샘플에서는 차이가 없다.](assets/results/boxplot_top_genes.png)
+![대표 DEG 의 그룹별 실제 값. 몇몇 샘플만 매우 높은 유전자는 평균 차이가 커 보여도 대부분 샘플에서는 차이가 없다.](images/boxplot_top_genes.png)
 
 ## 4. 기능 분석 {#gsea}
 
 ### GSEA (MSigDB Hallmark)
 
-![](assets/results/gsea_hallmark_nes.png){width=85%}
+![](images/gsea_hallmark_nes.png){width=85%}
 
 ```{r}
 #| label: gsea-table
@@ -228,7 +233,7 @@ datatable(g, rownames = FALSE,
   formatSignif("padj", 3) |> formatRound("NES", 2)
 ```
 
-![](assets/results/gsea_top_pathway.png){width=85%}
+![](images/gsea_top_pathway.png){width=85%}
 
 OXPHOS 유전자 `r ox$size`개의 순위가 **감소 쪽 끝에 빽빽하게** 몰려 있습니다(NES `r sprintf("%.2f", ox$NES)`).
 하나하나의 변화는 작지만 에너지 생산에 관여하는 유전자 전체가 함께 줄었다는 뜻입니다.

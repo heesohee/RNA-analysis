@@ -71,19 +71,19 @@ sequencing 기계는 RNA를 잘게 잘라 **짧은 글자 조각(read, 예: `ACG
 **문제**: 샘플마다 sequencing 된 총량이 다릅니다.
 A 샘플은 총 2천만 조각, B 샘플은 4천만 조각을 읽었다면 B 의 숫자는 **유전자와 상관없이 전부 2배쯤** 큽니다.
 
-![샘플별 총 read 수](assets/results/qc_library_size.png)
+![샘플별 총 read 수](images/qc_library_size.png)
 
 **해결**: 총량 차이를 보정해서 "백만 조각당 몇 개(CPM)"로 바꾸고, 거의 읽히지 않는 유전자는 뺍니다.
 아래 그림의 오른쪽(②)처럼 샘플별 선이 겹치면 공정하게 비교할 준비가 된 것입니다.
 
-![발현값 분포](assets/results/qc_expression_density.png)
+![발현값 분포](images/qc_expression_density.png)
 
 **PCA: 샘플들의 지도**
 
 유전자 1만 7천 개의 값을 한 번에 볼 수는 없으니, 가장 큰 차이를 나타내는 두 방향(PC1, PC2)으로 요약해서 점으로 찍습니다.
 **가까운 점 = 전체 발현 패턴이 비슷한 샘플** 입니다.
 
-![PCA](assets/results/pca.png)
+![PCA](images/pca.png)
 
 이 데이터에서는 두 그룹(파랑, 주황)이 섞여 있습니다.
 "근감소증이 근육 전체의 발현 패턴을 뒤바꿀 정도는 아니고, 차이가 있다면 미묘하다"는 첫 번째 힌트입니다.
@@ -94,7 +94,7 @@ A 샘플은 총 2천만 조각, B 샘플은 4천만 조각을 읽었다면 B 의
 아래는 이 파이프라인의 배치 보정 기능을 시험하려고 **일부러 데이터를 둘로 나누고 차이를 넣은 시뮬레이션**입니다.
 보정 전(왼쪽)에는 데이터셋(●, ▲)끼리 뭉쳐 있지만, 보정 후(오른쪽)에는 섞입니다.
 
-![배치 보정 예시 (시뮬레이션)](assets/results/pca_batch_correction_simulated.png)
+![배치 보정 예시 (시뮬레이션)](images/pca_batch_correction_simulated.png)
 
 ### ③단계. DEG 분석: 어떤 유전자가 달라졌나?
 
@@ -114,7 +114,7 @@ A 샘플은 총 2천만 조각, B 샘플은 4천만 조각을 읽었다면 B 의
 **Volcano plot** 은 모든 유전자를 한 장에 찍은 그림입니다.
 가로 = 변화 크기, 세로 = 확실한 정도. **양쪽 위 바깥** 에 있는 점이 "크고 확실하게 변한 유전자" 입니다.
 
-![Volcano plot](assets/results/volcano.png)
+![Volcano plot](images/volcano.png)
 
 ### ④단계. 기능 분석: 그래서 무슨 의미인가?
 
@@ -128,12 +128,12 @@ DEG 목록은 유전자 이름의 나열이라 그 자체로는 해석이 어렵
 GSEA 는 기준선을 긋지 않기 때문에, **개별 변화는 작아도 같은 기능의 유전자가 함께 움직이면** 잡아냅니다.
 이 데이터에서는 바로 이 GSEA 가 핵심 결과를 보여 줍니다.
 
-![GSEA](assets/results/gsea_hallmark_nes.png)
+![GSEA](images/gsea_hallmark_nes.png)
 
 아래 그림의 세로 눈금 하나하나가 "에너지 생산(OXPHOS)" 유전자의 순위 위치입니다.
 눈금이 **오른쪽 끝(환자에서 감소한 쪽)에 빽빽하게** 몰려 있습니다. 개별 유전자는 조금씩 줄었지만, 묶음 전체가 함께 줄었습니다.
 
-![GSEA running score](assets/results/gsea_top_pathway.png)
+![GSEA running score](images/gsea_top_pathway.png)
 
 ### ⑤단계. 시각화
 

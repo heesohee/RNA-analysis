@@ -21,7 +21,7 @@ table { font-size: .93rem; }
 .kpi.warn .value { color: #B9770E; }
 
 /* 단계 카드 (소개 페이지) */
-.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: .8rem; margin: 1rem 0 1.5rem; }
-.step { border-left: 4px solid $primary; background: #f6f9fc; padding: .7rem .9rem; border-radius: 4px; }
-.step b { display: block; margin-bottom: .2rem; }
-.step span { font-size: .9rem; color: #374151; }
+.stage-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: .8rem; margin: 1rem 0 1.5rem; }
+.stage { border-left: 4px solid $primary; background: #f6f9fc; padding: .7rem .9rem; border-radius: 4px; }
+.stage b { display: block; margin-bottom: .2rem; }
+.stage span { font-size: .9rem; color: #374151; }

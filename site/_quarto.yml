@@ -3,7 +3,7 @@
 project:
   type: website
   output-dir: _site
-  # 렌더링 직전에 results/ 의 그림·표를 사이트 안(assets/results)으로 복사한다
+  # 렌더링 직전에 results/ 의 그림을 사이트 안(images/)으로 복사한다
   pre-render: Rscript scripts/sync_results.R
 
 lang: ko
@@ -11,7 +11,6 @@ lang: ko
 website:
   title: "RNA-seq 분석 파이프라인"
   description: "근감소증 공개 데이터(GSE111016)로 보는 RNA-seq 분석의 전 과정"
-  site-url: https://heesohee.github.io/RNA-analysis/
   repo-url: https://github.com/heesohee/RNA-analysis
   page-navigation: true
   navbar:
@@ -53,6 +52,9 @@ format:
     link-external-newwindow: true
 
 execute:
+  # 계산 결과를 _freeze/ 에 저장해 저장소에 올린다.
+  # R 이 없는 bio-edu 사이트 빌드는 이 저장된 결과를 그대로 쓴다. 코드를 고치면 그 페이지만 다시 계산된다.
+  freeze: auto
   echo: true
   warning: false
   message: false

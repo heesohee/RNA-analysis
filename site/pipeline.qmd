@@ -1,6 +1,11 @@
 ---
 title: "파이프라인 단계별 설명"
 subtitle: "각 단계가 무엇을 받아서 무엇을 만드는지, 왜 그렇게 설계했는지"
+# 이 페이지는 bio-edu 사이트에도 그대로 실리므로 보기 설정을 문서 안에 둔다
+format:
+  html:
+    code-fold: true
+    code-summary: "코드 보기"
 ---
 
 ```{r}
@@ -64,7 +69,7 @@ cat("```yaml", cfg, "```", sep = "\n")
 데이터셋이 두 개 이상이면 보정 전후 PCA 를 나란히 그립니다.
 아래는 기능 확인을 위해 데이터를 일부러 둘로 나누고 차이를 넣은 **시뮬레이션** 결과입니다.
 
-![배치 보정 전(왼쪽)에는 데이터셋(●, ▲)끼리 뭉치고, 보정 후(오른쪽)에는 섞인다](assets/results/pca_batch_correction_simulated.png)
+![배치 보정 전(왼쪽)에는 데이터셋(●, ▲)끼리 뭉치고, 보정 후(오른쪽)에는 섞인다](images/pca_batch_correction_simulated.png)
 
 ### ③ DEG 분석 — `03_deg.R`
 
@@ -113,7 +118,7 @@ RNA-analysis/
 │   ├── R/                    ①~⑤ 단계 스크립트 + utils.R
 │   └── fastq_to_counts/      STAR + RSEM 전처리
 ├── site/                     이 웹사이트 (Quarto)
-├── docs/figures/             README 용 그림
+├── site/                     웹사이트 페이지 (Quarto), images/ 그림, _freeze/ 계산 결과
 ├── notebooks/                Python 탐색 노트북
 ├── environment.yml           분석 환경
 └── environment-fastq.yml     전처리 환경

@@ -6,7 +6,7 @@
 .ipynb_checkpoints/
 __pycache__/
 
-# 파이프라인 실행 결과 (README용 대표 그림은 docs/figures 에 따로 둔다)
+# 파이프라인 실행 결과 (README·웹사이트용 그림은 site/images 에 따로 둔다)
 results/
 
 # 대용량 원본 데이터
@@ -17,10 +17,9 @@ results/
 *.bai
 reference/
 
-# Quarto 렌더링 결과 (GitHub Pages 로 따로 배포)
+# Quarto 렌더링 결과 (site/_freeze/ 는 bio-edu 사이트가 쓰므로 올린다)
 site/_site/
 site/.quarto/
-site/assets/results/
 site/*_files/
 site/*_cache/
 

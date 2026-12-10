@@ -8,7 +8,7 @@
 bash workflow/run_pipeline.sh   # 약 1분, 결과는 results/ 폴더에
 ```
 
-**📖 웹사이트로 보기: [https://heesohee.github.io/RNA-analysis/](https://heesohee.github.io/RNA-analysis/)**
+**📖 웹사이트로 보기: [Bio-Edu › RNA-seq 분석](https://heesohee.github.io/bio-edu/rna/01-sarcopenia/)**
 입문 가이드, 결과 보고서(인터랙티브 표·그래프), 파이프라인 설명을 한곳에 정리했습니다.
 
 ---
@@ -22,13 +22,13 @@ bash workflow/run_pipeline.sh   # 약 1분, 결과는 results/ 폴더에
 3. **방법**: 40명(환자 20, 대조군 20)의 근육 데이터를 정리하고 → 공정하게 비교할 수 있도록 보정하고 →
    유전자 1만 7천여 개를 하나씩 통계 검정한 뒤 → 결과를 생물학적 기능 단위로 묶어 해석합니다.
 
-용어가 낯설다면 **[RNA-seq 입문 가이드](https://heesohee.github.io/RNA-analysis/basics.html)** 를 먼저 읽어 보세요.
+용어가 낯설다면 **[RNA-seq 입문 가이드](https://heesohee.github.io/bio-edu/rna/01-sarcopenia/basics.html)** 를 먼저 읽어 보세요.
 
 ---
 
 ## 핵심 결과
 
-![GSEA 결과](docs/figures/gsea_hallmark_nes.png)
+![GSEA 결과](site/images/gsea_hallmark_nes.png)
 
 | 발견 | 의미 |
 |---|---|
@@ -37,7 +37,7 @@ bash workflow/run_pipeline.sh   # 약 1분, 결과는 results/ 폴더에
 | 개별 유전자 기준(FDR < 0.05)으로는 유의한 유전자가 **0개** | 변화가 "유전자 하나하나는 작지만 같은 기능의 유전자들이 함께" 일어남 → 묶음 단위 분석(GSEA)이 필요한 이유 |
 | 느슨한 기준으로 찾은 증가 유전자는 피부(KRT10, DSP)·지방(LEP, PLIN1) 유전자가 소수 샘플에 몰려 있음 | 생검 시 주변 조직이 섞였을 가능성. **결과를 그대로 믿지 않고 의심해 보는 과정**도 분석의 일부 |
 
-자세한 해석과 그림 읽는 법은 **[분석 결과 보고서](https://heesohee.github.io/RNA-analysis/report.html)** 에 정리했습니다.
+자세한 해석과 그림 읽는 법은 **[분석 결과 보고서](https://heesohee.github.io/bio-edu/rna/01-sarcopenia/report.html)** 에 정리했습니다.
 
 ---
 
@@ -57,10 +57,10 @@ flowchart LR
 |---|---|---|---|
 | 0. 전처리 | [`fastq_to_counts/`](workflow/fastq_to_counts/) | 원시 서열을 유전체에 맞춰 보고 유전자별 개수를 센다 | count 표 |
 | ① 정리 | [`01_prepare_counts.R`](workflow/R/01_prepare_counts.R) | 유전자 이름 통일, 그룹 이름 통일, 여러 데이터셋 병합 | `counts.tsv` |
-| ② 정규화 | [`02_normalize_batch.R`](workflow/R/02_normalize_batch.R) | 샘플별 총량 차이 보정, 저발현 유전자 제거, 데이터셋 차이 보정 | [PCA](docs/figures/pca.png) |
+| ② 정규화 | [`02_normalize_batch.R`](workflow/R/02_normalize_batch.R) | 샘플별 총량 차이 보정, 저발현 유전자 제거, 데이터셋 차이 보정 | [PCA](site/images/pca.png) |
 | ③ DEG | [`03_deg.R`](workflow/R/03_deg.R) | 두 그룹 간 발현이 다른 유전자를 통계적으로 찾음 | `deg_all.tsv` |
-| ④ 기능 분석 | [`04_enrichment.R`](workflow/R/04_enrichment.R) | 유전자 목록을 GO·KEGG·Reactome·Hallmark 기능으로 해석 | [GSEA](docs/figures/gsea_hallmark_nes.png) |
-| ⑤ 시각화 | [`05_visualization.R`](workflow/R/05_visualization.R) | 결과를 volcano plot, heatmap, boxplot 으로 표현 | [Volcano](docs/figures/volcano.png) |
+| ④ 기능 분석 | [`04_enrichment.R`](workflow/R/04_enrichment.R) | 유전자 목록을 GO·KEGG·Reactome·Hallmark 기능으로 해석 | [GSEA](site/images/gsea_hallmark_nes.png) |
+| ⑤ 시각화 | [`05_visualization.R`](workflow/R/05_visualization.R) | 결과를 volcano plot, heatmap, boxplot 으로 표현 | [Volcano](site/images/volcano.png) |
 
 모든 스크립트 맨 위에 **"무엇을 하나?"** 설명을 쉬운 말로 적어 두었습니다.
 
@@ -101,7 +101,7 @@ results/
 - `comparison` : 비교할 두 그룹 (예: 환자 vs 정상)
 - `deg` : 유의성 기준 (FDR/PValue, logFC)
 
-FASTQ 부터 시작한다면 [FASTQ 전처리 가이드](https://heesohee.github.io/RNA-analysis/fastq.html) 를 참고하세요.
+FASTQ 부터 시작한다면 [FASTQ 전처리 가이드](https://heesohee.github.io/bio-edu/rna/01-sarcopenia/fastq.html) 를 참고하세요.
 
 ---
 
@@ -118,8 +118,9 @@ RNA-analysis/
 │   ├── run_pipeline.sh       전체 실행
 │   ├── R/                    ①~⑤ 단계 스크립트 + 공통 함수(utils.R)
 │   └── fastq_to_counts/      STAR + RSEM 전처리 스크립트
-├── site/                     웹사이트 (Quarto): 입문 가이드, 결과 보고서, 파이프라인·FASTQ·폐쇄망 배포 설명
-├── docs/figures/             README 용 그림
+├── site/                     웹사이트 페이지 (Quarto): 입문 가이드, 결과 보고서, 파이프라인·FASTQ·폐쇄망 배포 설명
+│   ├── images/               README 와 웹사이트용 그림
+│   └── _freeze/              계산이 끝난 페이지 결과 (R 없이 사이트를 만들 때 사용)
 └── notebooks/                Python(pyDESeq2)으로 진행했던 학습·탐색 노트북
 ```
 
