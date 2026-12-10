@@ -8,7 +8,7 @@
 bash workflow/run_pipeline.sh   # 약 1분, 결과는 results/ 폴더에
 ```
 
-**📖 웹사이트로 보기: [Bio-Edu › RNA-seq 분석](https://heesohee.github.io/bio-edu/rna/01-sarcopenia/)**
+**📖 웹사이트로 보기: [Bioinfo Courses › RNA-seq 분석](https://heesohee.github.io/bioinfo-courses/rna/01-sarcopenia/)**
 입문 가이드, 결과 보고서(인터랙티브 표·그래프), 파이프라인 설명을 한곳에 정리했습니다.
 
 ---
@@ -22,7 +22,7 @@ bash workflow/run_pipeline.sh   # 약 1분, 결과는 results/ 폴더에
 3. **방법**: 40명(환자 20, 대조군 20)의 근육 데이터를 정리하고 → 공정하게 비교할 수 있도록 보정하고 →
    유전자 1만 7천여 개를 하나씩 통계 검정한 뒤 → 결과를 생물학적 기능 단위로 묶어 해석합니다.
 
-용어가 낯설다면 **[RNA-seq 입문 가이드](https://heesohee.github.io/bio-edu/rna/01-sarcopenia/basics.html)** 를 먼저 읽어 보세요.
+용어가 낯설다면 **[RNA-seq 입문 가이드](https://heesohee.github.io/bioinfo-courses/rna/01-sarcopenia/basics.html)** 를 먼저 읽어 보세요.
 
 ---
 
@@ -37,7 +37,7 @@ bash workflow/run_pipeline.sh   # 약 1분, 결과는 results/ 폴더에
 | 개별 유전자 기준(FDR < 0.05)으로는 유의한 유전자가 **0개** | 변화가 "유전자 하나하나는 작지만 같은 기능의 유전자들이 함께" 일어남 → 묶음 단위 분석(GSEA)이 필요한 이유 |
 | 느슨한 기준으로 찾은 증가 유전자는 피부(KRT10, DSP)·지방(LEP, PLIN1) 유전자가 소수 샘플에 몰려 있음 | 생검 시 주변 조직이 섞였을 가능성. **결과를 그대로 믿지 않고 의심해 보는 과정**도 분석의 일부 |
 
-자세한 해석과 그림 읽는 법은 **[분석 결과 보고서](https://heesohee.github.io/bio-edu/rna/01-sarcopenia/report.html)** 에 정리했습니다.
+자세한 해석과 그림 읽는 법은 **[분석 결과 보고서](https://heesohee.github.io/bioinfo-courses/rna/01-sarcopenia/report.html)** 에 정리했습니다.
 
 ---
 
@@ -101,7 +101,7 @@ results/
 - `comparison` : 비교할 두 그룹 (예: 환자 vs 정상)
 - `deg` : 유의성 기준 (FDR/PValue, logFC)
 
-FASTQ 부터 시작한다면 [FASTQ 전처리 가이드](https://heesohee.github.io/bio-edu/rna/01-sarcopenia/fastq.html) 를 참고하세요.
+FASTQ 부터 시작한다면 [FASTQ 전처리 가이드](https://heesohee.github.io/bioinfo-courses/rna/01-sarcopenia/fastq.html) 를 참고하세요.
 
 ---
 

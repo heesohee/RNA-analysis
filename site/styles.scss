@@ -20,7 +20,7 @@ table { font-size: .93rem; }
 .kpi.down .value { color: #2471A3; }
 .kpi.warn .value { color: #B9770E; }
 
-/* 번호가 붙은 단계 목록 (소개 페이지, bio-edu 사이트와 같은 모양) */
+/* 번호가 붙은 단계 목록 (소개 페이지, bioinfo-courses 사이트와 같은 모양) */
 .steps ul { counter-reset: step; list-style: none; padding-left: 0; }
 .steps li { counter-increment: step; position: relative; padding: .2rem 0 .9rem 2.6rem; }
 .steps li::before { content: counter(step); position: absolute; left: 0; top: .15rem; width: 1.8rem; height: 1.8rem; border-radius: 50%;

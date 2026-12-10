@@ -1,7 +1,7 @@
 ---
 title: "파이프라인 단계별 설명"
 subtitle: "각 단계가 무엇을 받아서 무엇을 만드는지, 왜 그렇게 설계했는지"
-# 이 페이지는 bio-edu 사이트에도 그대로 실리므로 보기 설정을 문서 안에 둔다
+# 이 페이지는 bioinfo-courses 사이트에도 그대로 실리므로 보기 설정을 문서 안에 둔다
 format:
   html:
     code-fold: true

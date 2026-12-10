@@ -17,7 +17,7 @@ results/
 *.bai
 reference/
 
-# Quarto 렌더링 결과 (site/_freeze/ 는 bio-edu 사이트가 쓰므로 올린다)
+# Quarto 렌더링 결과 (site/_freeze/ 는 bioinfo-courses 사이트가 쓰므로 올린다)
 site/_site/
 site/.quarto/
 site/*_files/
