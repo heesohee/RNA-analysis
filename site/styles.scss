@@ -1,0 +1,27 @@
+/*-- scss:defaults --*/
+$primary: #1F5F8B;
+$font-family-sans-serif: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+$font-size-root: 17px;
+
+/*-- scss:rules --*/
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css");
+
+body { line-height: 1.75; word-break: keep-all; }
+h1, h2, h3 { font-weight: 700; letter-spacing: -0.01em; }
+h2 { margin-top: 2.2rem; padding-bottom: .3rem; border-bottom: 1px solid #e5e7eb; }
+img { border-radius: 6px; }
+table { font-size: .93rem; }
+
+/* 핵심 숫자 카드 */
+.kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .8rem; margin: 1.2rem 0 1.6rem; }
+.kpi { border: 1px solid #e5e7eb; border-radius: 10px; padding: .9rem 1rem; background: #fafbfc; }
+.kpi .value { font-size: 1.7rem; font-weight: 700; color: $primary; line-height: 1.2; }
+.kpi .label { font-size: .85rem; color: #4b5563; margin-top: .2rem; }
+.kpi.down .value { color: #2471A3; }
+.kpi.warn .value { color: #B9770E; }
+
+/* 단계 카드 (소개 페이지) */
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: .8rem; margin: 1rem 0 1.5rem; }
+.step { border-left: 4px solid $primary; background: #f6f9fc; padding: .7rem .9rem; border-radius: 4px; }
+.step b { display: block; margin-bottom: .2rem; }
+.step span { font-size: .9rem; color: #374151; }

@@ -8,6 +8,9 @@
 bash workflow/run_pipeline.sh   # 약 1분, 결과는 results/ 폴더에
 ```
 
+**📖 웹사이트로 보기: [https://heesohee.github.io/RNA-analysis/](https://heesohee.github.io/RNA-analysis/)**
+입문 가이드, 결과 보고서(인터랙티브 표·그래프), 파이프라인 설명을 한곳에 정리했습니다.
+
 ---
 
 ## 처음 보는 분을 위한 3줄 설명
@@ -19,7 +22,7 @@ bash workflow/run_pipeline.sh   # 약 1분, 결과는 results/ 폴더에
 3. **방법**: 40명(환자 20, 대조군 20)의 근육 데이터를 정리하고 → 공정하게 비교할 수 있도록 보정하고 →
    유전자 1만 7천여 개를 하나씩 통계 검정한 뒤 → 결과를 생물학적 기능 단위로 묶어 해석합니다.
 
-용어가 낯설다면 **[RNA-seq 입문 가이드](docs/rnaseq_basics.md)** 를 먼저 읽어 보세요.
+용어가 낯설다면 **[RNA-seq 입문 가이드](https://heesohee.github.io/RNA-analysis/basics.html)** 를 먼저 읽어 보세요.
 
 ---
 
@@ -34,7 +37,7 @@ bash workflow/run_pipeline.sh   # 약 1분, 결과는 results/ 폴더에
 | 개별 유전자 기준(FDR < 0.05)으로는 유의한 유전자가 **0개** | 변화가 "유전자 하나하나는 작지만 같은 기능의 유전자들이 함께" 일어남 → 묶음 단위 분석(GSEA)이 필요한 이유 |
 | 느슨한 기준으로 찾은 증가 유전자는 피부(KRT10, DSP)·지방(LEP, PLIN1) 유전자가 소수 샘플에 몰려 있음 | 생검 시 주변 조직이 섞였을 가능성. **결과를 그대로 믿지 않고 의심해 보는 과정**도 분석의 일부 |
 
-자세한 해석과 그림 읽는 법은 **[분석 결과 보고서](docs/analysis_report.md)** 에 정리했습니다.
+자세한 해석과 그림 읽는 법은 **[분석 결과 보고서](https://heesohee.github.io/RNA-analysis/report.html)** 에 정리했습니다.
 
 ---
 
@@ -98,7 +101,7 @@ results/
 - `comparison` : 비교할 두 그룹 (예: 환자 vs 정상)
 - `deg` : 유의성 기준 (FDR/PValue, logFC)
 
-FASTQ 부터 시작한다면 [FASTQ 전처리 가이드](docs/fastq_to_counts.md) 를 참고하세요.
+FASTQ 부터 시작한다면 [FASTQ 전처리 가이드](https://heesohee.github.io/RNA-analysis/fastq.html) 를 참고하세요.
 
 ---
 
@@ -115,12 +118,8 @@ RNA-analysis/
 │   ├── run_pipeline.sh       전체 실행
 │   ├── R/                    ①~⑤ 단계 스크립트 + 공통 함수(utils.R)
 │   └── fastq_to_counts/      STAR + RSEM 전처리 스크립트
-├── docs/
-│   ├── rnaseq_basics.md      RNA-seq 입문 가이드 + 용어집
-│   ├── analysis_report.md    GSE111016 결과 해석 보고서
-│   ├── fastq_to_counts.md    FASTQ 전처리 가이드
-│   ├── offline_deployment.md 인터넷이 없는 서버에 환경 옮기기 (conda-pack)
-│   └── figures/              문서용 그림
+├── site/                     웹사이트 (Quarto): 입문 가이드, 결과 보고서, 파이프라인·FASTQ·폐쇄망 배포 설명
+├── docs/figures/             README 용 그림
 └── notebooks/                Python(pyDESeq2)으로 진행했던 학습·탐색 노트북
 ```
 
@@ -133,7 +132,7 @@ RNA-analysis/
 | 전처리 | STAR (2-pass 정렬), RSEM (정량) |
 | 통계 | edgeR (TMM 정규화, quasi-likelihood F-test), limma (배치 보정) |
 | 기능 분석 | clusterProfiler, ReactomePA, msigdbr, fgsea |
-| 시각화 | ggplot2, ggrepel, pheatmap, enrichplot |
+| 시각화·보고서 | ggplot2, ggrepel, pheatmap, enrichplot, Quarto |
 | 탐색 | Python, pandas, pyDESeq2, seaborn (notebooks/) |
 | 환경 | conda, conda-pack (폐쇄망 배포) |
 
@@ -143,6 +142,14 @@ RNA-analysis/
 - **통계적으로 올바른 배치 처리**: 배치 보정된 값은 그림에만 쓰고, DEG 검정은 원래 count 에 `~ batch + group` 모델로 수행합니다.
 - **인터넷 없이도 동작**: 유전자 ID 변환은 온라인 BioMart 대신 로컬 `org.Hs.eg.db` 를 씁니다. KEGG 처럼 온라인이 필요한 DB는 실패해도 기록만 남기고 계속 진행합니다.
 - **재현성**: 시드 고정, 단계별 중간 결과 저장, 어느 단계부터든 다시 실행 가능.
+- **보고서 자동 갱신**: 웹사이트 보고서의 숫자·표는 `results/` 에서 직접 읽어 만들기 때문에, 분석을 다시 돌리면 보고서도 따라 바뀝니다.
+
+### 웹사이트 다시 만들기
+
+```bash
+bash workflow/run_pipeline.sh   # results/ 생성
+quarto render site              # site/_site/ 에 HTML 생성
+```
 
 ## 데이터 출처
 

@@ -1,0 +1,122 @@
+---
+title: "파이프라인 단계별 설명"
+subtitle: "각 단계가 무엇을 받아서 무엇을 만드는지, 왜 그렇게 설계했는지"
+---
+
+```{r}
+#| include: false
+gh <- "https://github.com/heesohee/RNA-analysis/blob/main/"
+```
+
+## 전체 흐름
+
+```{mermaid}
+%%| echo: false
+flowchart LR
+    A["FASTQ<br/>(기계가 읽은 서열)"] -->|"STAR 정렬<br/>RSEM 정량"| B["Count 표<br/>(유전자 x 샘플)"]
+    B --> C["① 데이터 정리"]
+    C --> D["② 정규화·배치 보정"]
+    D --> E["③ DEG 분석"]
+    E --> F["④ 기능 분석"]
+    E --> G["⑤ 시각화"]
+```
+
+`bash workflow/run_pipeline.sh` 한 줄이 ①~⑤를 순서대로 실행합니다.
+각 단계는 결과를 `results/<단계>/` 에 파일로 남기므로, 중간부터 다시 실행할 수도 있습니다.
+
+```bash
+bash workflow/run_pipeline.sh                       # 전체 실행
+bash workflow/run_pipeline.sh config/params.yaml 3  # ③ DEG 부터 다시 실행
+```
+
+## 설정 파일
+
+데이터 경로, 비교할 그룹, 유의성 기준은 모두 설정 파일 하나에 모았습니다.
+**코드를 고치지 않고 이 파일만 바꿔서** 다른 데이터나 다른 기준으로 분석할 수 있습니다.
+
+```{r}
+#| echo: false
+#| output: asis
+cfg <- readLines("../config/params.yaml", encoding = "UTF-8")
+cat("```yaml", cfg, "```", sep = "\n")
+```
+
+## 단계별 입력과 출력
+
+### ① 데이터 정리 — `01_prepare_counts.R`
+
+| | 내용 |
+|---|---|
+| **하는 일** | 유전자 ID 를 이름으로 통일(Ensembl → Symbol), 중복 유전자 합산, 그룹 이름 통일, 데이터셋 병합 |
+| **입력** | 설정 파일의 `datasets` (count 표 + 샘플 정보) |
+| **출력** | `results/01_prepare/counts.tsv`, `metadata.tsv` |
+| **포인트** | ID 변환에 온라인 BioMart 대신 로컬 사전(`org.Hs.eg.db`)을 써서 인터넷 없는 서버에서도 동작 |
+
+### ② 정규화·배치 보정 — `02_normalize_batch.R`
+
+| | 내용 |
+|---|---|
+| **하는 일** | 저발현 유전자 제거(`filterByExpr`), TMM 정규화, log2-CPM 변환, 데이터셋이 여럿이면 배치 보정, PCA |
+| **입력** | ①의 결과 |
+| **출력** | `dge.rds`(다음 단계용), `logcpm.tsv`, `logcpm_corrected.tsv`, QC 그림, PCA |
+| **포인트** | 배치 보정된 값은 **그림에만** 쓰고, 통계 검정에는 쓰지 않음(③ 참고) |
+
+데이터셋이 두 개 이상이면 보정 전후 PCA 를 나란히 그립니다.
+아래는 기능 확인을 위해 데이터를 일부러 둘로 나누고 차이를 넣은 **시뮬레이션** 결과입니다.
+
+![배치 보정 전(왼쪽)에는 데이터셋(●, ▲)끼리 뭉치고, 보정 후(오른쪽)에는 섞인다](assets/results/pca_batch_correction_simulated.png)
+
+### ③ DEG 분석 — `03_deg.R`
+
+| | 내용 |
+|---|---|
+| **하는 일** | edgeR quasi-likelihood F-test 로 유전자마다 두 그룹의 차이를 검정 |
+| **모델** | 데이터셋 1개: `발현량 ~ group` / 여러 개: `발현량 ~ batch + group` |
+| **출력** | `deg_all.tsv`(전체), `deg_significant.tsv`(기준 통과), `deg_summary.tsv` |
+| **포인트** | RNA-seq count 는 정규분포가 아니므로 음이항분포 모델을 씀. 배치는 보정값이 아니라 **모델의 설명변수**로 처리해야 통계가 정확함 |
+
+### ④ 기능 분석 — `04_enrichment.R`
+
+| | 내용 |
+|---|---|
+| **ORA** | 증가/감소 유전자 목록이 GO, KEGG, Reactome, WikiPathways, MSigDB Hallmark 의 어떤 기능에 몰려 있는지 |
+| **GSEA** | 모든 유전자를 `sign(logFC) × −log10(p)` 순서로 세워, 기능 묶음이 한쪽 끝에 몰려 있는지 (fgsea) |
+| **출력** | DB 별 표·그림, `enrichment_results.xlsx`(시트별 정리), `enrichment_status.tsv` |
+| **포인트** | KEGG·WikiPathways 는 온라인 조회가 필요해 실패할 수 있음. 실패해도 기록만 남기고 다음 DB 로 진행 |
+
+### ⑤ 시각화 — `05_visualization.R`
+
+| 그림 | 보여주는 것 |
+|---|---|
+| Volcano plot | 모든 유전자의 변화 크기(가로)와 확실한 정도(세로). 그룹별 개수를 자동 계산해 표시 |
+| Heatmap | 상위 DEG 의 샘플별 발현 패턴 (z-score) |
+| Boxplot | 대표 유전자의 그룹별 실제 발현값 |
+
+## 설계에서 신경 쓴 점
+
+| 원칙 | 구현 |
+|---|---|
+| 설정과 코드 분리 | 경로·기준값은 `config/params.yaml` 에만. 스크립트에는 하드코딩 없음 |
+| 통계적으로 올바른 배치 처리 | 보정값은 시각화용, 검정은 `~ batch + group` 모델 |
+| 인터넷 없는 환경 지원 | 로컬 ID 변환, 온라인 DB 실패 허용, conda-pack 배포 |
+| 재현성 | 시드 고정, 단계별 중간 결과 저장, conda 환경 파일 제공 |
+| 읽기 쉬운 코드 | 모든 스크립트 맨 위에 "무엇을 하나?"를 쉬운 말로 설명, 공통 함수는 `utils.R` 로 |
+
+## 폴더 구조
+
+```
+RNA-analysis/
+├── config/params.yaml        분석 설정
+├── data/GSE111016/           예제 데이터
+├── workflow/
+│   ├── run_pipeline.sh       전체 실행
+│   ├── R/                    ①~⑤ 단계 스크립트 + utils.R
+│   └── fastq_to_counts/      STAR + RSEM 전처리
+├── site/                     이 웹사이트 (Quarto)
+├── docs/figures/             README 용 그림
+├── notebooks/                Python 탐색 노트북
+├── environment.yml           분석 환경
+└── environment-fastq.yml     전처리 환경
+```
+
+코드는 [GitHub 저장소](https://github.com/heesohee/RNA-analysis/tree/main/workflow)에서 볼 수 있습니다.

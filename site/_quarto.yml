@@ -1,0 +1,64 @@
+# Quarto 웹사이트 설정
+# 렌더링: (저장소 최상위에서) bash workflow/run_pipeline.sh  →  quarto render site
+project:
+  type: website
+  output-dir: _site
+  # 렌더링 직전에 results/ 의 그림·표를 사이트 안(assets/results)으로 복사한다
+  pre-render: Rscript scripts/sync_results.R
+
+lang: ko
+
+website:
+  title: "RNA-seq 분석 파이프라인"
+  description: "근감소증 공개 데이터(GSE111016)로 보는 RNA-seq 분석의 전 과정"
+  site-url: https://heesohee.github.io/RNA-analysis/
+  repo-url: https://github.com/heesohee/RNA-analysis
+  page-navigation: true
+  navbar:
+    left:
+      - href: index.qmd
+        text: 소개
+      - href: basics.qmd
+        text: RNA-seq 입문
+      - text: 파이프라인
+        menu:
+          - href: pipeline.qmd
+            text: 단계별 설명
+          - href: fastq.qmd
+            text: FASTQ 전처리
+          - href: offline.qmd
+            text: 폐쇄망 서버 배포
+      - href: report.qmd
+        text: 결과 보고서
+    right:
+      - icon: github
+        href: https://github.com/heesohee/RNA-analysis
+        aria-label: GitHub 저장소
+  page-footer:
+    center: "© 2024-2026 heesohee · MIT License · 데이터: GEO GSE111016"
+
+format:
+  html:
+    theme:
+      light: [cosmo, styles.scss]
+    toc: true
+    toc-title: 이 페이지에서
+    toc-depth: 3
+    number-sections: false
+    code-fold: true
+    code-summary: "코드 보기"
+    code-tools: false
+    fig-align: center
+    smooth-scroll: true
+    link-external-newwindow: true
+
+execute:
+  echo: true
+  warning: false
+  message: false
+
+# 그림 안의 한글이 깨지지 않도록 ragg 장치 사용
+knitr:
+  opts_chunk:
+    dev: ragg_png
+    dpi: 150

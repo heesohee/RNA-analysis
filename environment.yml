@@ -25,4 +25,10 @@ dependencies:
   - bioconductor-enrichplot
   - bioconductor-fgsea
   - r-msigdbr
+  # 웹사이트 보고서 (quarto render site)
+  - quarto
+  - r-knitr
+  - r-rmarkdown
+  - r-dt
+  - r-plotly
 # FASTQ 전처리 도구(STAR, RSEM)는 R 버전 요구가 달라 environment-fastq.yml 로 분리했다.

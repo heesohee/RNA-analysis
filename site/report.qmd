@@ -1,0 +1,312 @@
+---
+title: "분석 결과 보고서"
+subtitle: "GSE111016: 근감소증 환자와 건강한 고령자의 근육 유전자 발현 비교"
+---
+
+```{r}
+#| label: setup
+#| include: false
+suppressPackageStartupMessages({
+  library(ggplot2)
+  library(DT)
+  library(plotly)
+})
+res <- "../results"
+cfg <- yaml::read_yaml("../config/params.yaml")
+meta <- read.delim(file.path(res, "01_prepare", "metadata.tsv"), check.names = FALSE)
+counts_all <- read.delim(file.path(res, "01_prepare", "counts.tsv"), row.names = 1, check.names = FALSE)
+logcpm <- as.matrix(read.delim(file.path(res, "02_normalize", "logcpm_corrected.tsv"), row.names = 1, check.names = FALSE))
+deg <- read.delim(file.path(res, "03_deg", "deg_all.tsv"))
+gsea <- read.delim(file.path(res, "04_enrichment", "gsea_hallmark.tsv"))
+status <- read.delim(file.path(res, "04_enrichment", "enrichment_status.tsv"))
+
+case <- cfg$comparison$case; control <- cfg$comparison$control
+n_up <- sum(deg$direction == "Up"); n_down <- sum(deg$direction == "Down")
+rule <- sprintf("%s < %s, |log2FC| ≥ %s", cfg$deg$p_column, cfg$deg$p_cutoff, cfg$deg$logfc_cutoff)
+ox <- gsea[gsea$pathway == "HALLMARK_OXIDATIVE_PHOSPHORYLATION", ]
+
+# p값을 "1.0 × 10^-64" 형태로
+sci <- function(p, d = 1) {
+  if (p >= 0.001) return(formatC(p, format = "f", digits = 3))
+  parts <- strsplit(sprintf("%.*e", d, p), "e")[[1]]   # 반올림 후 가수/지수 분리 (9.96e-65 -> 1.0e-64)
+  sprintf("%s × 10<sup>%d</sup>", parts[1], as.integer(parts[2]))
+}
+pretty_pw <- function(x) gsub("_", " ", sub("^HALLMARK_", "", x))
+gh <- "https://github.com/heesohee/RNA-analysis/blob/main/"
+```
+
+::: {.callout-note}
+## 이 페이지의 모든 숫자와 표는 파이프라인 결과 파일(`results/`)에서 자동으로 계산됩니다.
+분석 기준을 바꾸고 `bash workflow/run_pipeline.sh` → `quarto render site` 를 다시 실행하면 보고서도 함께 바뀝니다.
+용어가 낯설면 [RNA-seq 입문 가이드](basics.qmd)의 용어집을 함께 보세요.
+:::
+
+## 요약
+
+::: {.kpi-row}
+::: {.kpi .down}
+<div class="value">`r sprintf("%.2f", ox$NES)`</div>
+<div class="label">에너지 생산(OXPHOS) 유전자 묶음 점수 (음수 = 감소)</div>
+:::
+::: {.kpi .warn}
+<div class="value">`r sum(deg$FDR < 0.05)`</div>
+<div class="label">FDR&nbsp;&lt;&nbsp;0.05 를 넘은 개별 유전자</div>
+:::
+::: {.kpi}
+<div class="value">`r n_up` / `r n_down`</div>
+<div class="label">탐색용 기준의 증가 / 감소 유전자</div>
+:::
+::: {.kpi}
+<div class="value">`r sum(gsea$padj < cfg$enrichment$p_cutoff)`</div>
+<div class="label">유의하게 움직인 Hallmark 유전자 묶음 (총 `r nrow(gsea)`개)</div>
+:::
+:::
+
+| 질문 | 답 |
+|---|---|
+| 근감소증 근육에서 가장 크게 달라진 것은? | **미토콘드리아 에너지 생산(OXPHOS) 유전자 묶음 전체가 감소** |
+| 그 결론은 얼마나 믿을 만한가? | GSEA 조정 p = `r sci(ox$padj)`. 의심스러운 샘플을 빼고 다시 분석해도 유지됨 ([5장](#sensitivity)). 원 논문과 일치 |
+| 개별 유전자 수준에서는? | FDR < 0.05 를 넘은 유전자 **`r sum(deg$FDR < 0.05)`개** (가장 작은 FDR = `r sprintf("%.3f", min(deg$FDR))`). 변화가 작고 넓게 퍼져 있음 |
+| 주의할 점은? | 느슨한 기준의 "증가 유전자"는 피부·지방 유전자가 많고, 일부 샘플에 생검 시 주변 조직이 섞였을 가능성 ([3장](#contamination)) |
+
+## 1. 데이터
+
+| 항목 | 내용 |
+|---|---|
+| 데이터셋 | [GSE111016](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE111016) (Singapore Sarcopenia Study) |
+| 샘플 | 중국계 고령 남성의 허벅지 근육(외측광근) 생검. `r case` `r sum(meta$group == case)` / `r control` `r sum(meta$group == control)` |
+| 실험 | rRNA 제거 RNA-seq |
+| 비교 | **`r case` vs `r control`** (logFC > 0 이면 `r case` 에서 높음) |
+
+## 2. 품질 확인과 정규화
+
+유전자 `r format(nrow(counts_all), big.mark = ",")`개 중 발현량이 충분한 **`r format(nrow(logcpm), big.mark = ",")`개**를 분석에 사용했습니다(`filterByExpr`).
+TMM 정규화 후 샘플 간 발현 분포가 고르게 맞춰졌습니다(오른쪽 패널에서 선이 겹침).
+
+![](assets/results/qc_expression_density.png)
+
+**PCA**: 두 그룹이 뚜렷하게 나뉘지 않습니다.
+근감소증이 근육 전체의 발현 패턴을 바꿀 정도는 아니며, 차이는 일부 기능에 한정될 것으로 예상할 수 있습니다.
+
+![](assets/results/pca.png){width=80%}
+
+## 3. 차등발현유전자 (DEG)
+
+**모델**: edgeR quasi-likelihood F-test, `발현량 ~ group`
+
+| 기준 | 증가 | 감소 |
+|---|---:|---:|
+| FDR < 0.05 (엄격) | `r sum(deg$FDR < 0.05 & deg$logFC > 0)` | `r sum(deg$FDR < 0.05 & deg$logFC < 0)` |
+| `r rule` (탐색용, 현재 설정) | `r n_up` | `r n_down` |
+
+엄격한 기준을 통과한 유전자는 없습니다. 그런데 **p 값이 가장 작은 유전자들**을 보면 단서가 있습니다.
+
+```{r}
+#| label: top-genes
+#| echo: false
+top <- head(deg[order(deg$PValue), c("gene", "logFC", "logCPM", "PValue", "FDR")], 10)
+knitr::kable(top, digits = c(0, 3, 2, 6, 3), row.names = FALSE,
+             col.names = c("유전자", "log2FC", "평균 발현(log2 CPM)", "p", "FDR"))
+```
+
+CHCHD10, MRPL34, NDUFS8, PTGES2 처럼 **변화 폭은 작지만(log2FC −0.2 ~ −0.4) 대부분 미토콘드리아 단백질**입니다.
+이 단서를 따라가는 것이 [4장의 GSEA](#gsea)입니다.
+
+### Volcano plot
+
+::: {.panel-tabset}
+## 그림
+
+![](assets/results/volcano.png){width=85%}
+
+## 직접 탐색 (마우스를 올리면 유전자 이름)
+
+```{r}
+#| label: volcano-interactive
+#| echo: false
+v <- deg
+v$y <- -log10(v[[cfg$deg$p_column]])
+v$col <- factor(v$direction, levels = c("Up", "Down", "NS"),
+                labels = c(paste(case, "에서 증가"), paste(case, "에서 감소"), "유의하지 않음"))
+plot_ly(v, x = ~logFC, y = ~y, color = ~col,
+        colors = c("#C0392B", "#2471A3", "#C8C8C8"),
+        type = "scattergl", mode = "markers", marker = list(size = 5, opacity = 0.7),
+        text = ~sprintf("<b>%s</b><br>log2FC %.2f<br>p %.2g<br>FDR %.2g", gene, logFC, PValue, FDR),
+        hoverinfo = "text") |>
+  layout(xaxis = list(title = "log2 Fold Change"),
+         yaxis = list(title = paste0("-log10(", cfg$deg$p_column, ")")),
+         legend = list(orientation = "h", y = -0.15))
+```
+:::
+
+- 가로축: 변화 크기. 오른쪽 = `r case` 에서 증가, 왼쪽 = 감소
+- 세로축: 확실한 정도. 위로 갈수록 우연일 가능성이 낮음
+- 점선 바깥 위쪽의 빨강/파랑 점이 탐색용 기준의 DEG
+- 가운데 위쪽의 회색 점들(변화는 작지만 확실한 유전자)에 미토콘드리아 유전자가 많음
+
+### 전체 결과 표
+
+```{r}
+#| label: deg-table
+#| echo: false
+datatable(deg[, c("gene", "logFC", "logCPM", "PValue", "FDR", "direction")],
+          rownames = FALSE, filter = "top",
+          colnames = c("유전자", "log2FC", "logCPM", "p", "FDR", "판정"),
+          options = list(pageLength = 10, order = list(list(3, "asc")))) |>
+  formatSignif(c("PValue", "FDR"), 3) |>
+  formatRound(c("logFC", "logCPM"), 3)
+```
+
+### Heatmap 과 조직 혼입 가능성 {#contamination}
+
+![](assets/results/heatmap_top_deg.png){width=85%}
+
+한 줄 = 유전자, 한 칸 = 샘플입니다. "증가" 유전자의 빨간색이 그룹 전체가 아니라 **몇몇 샘플(세로 줄)에 집중**되어 있습니다.
+피부(각질세포)와 지방세포의 대표 유전자로 샘플마다 점수를 매겨 확인했습니다.
+점수는 표지 유전자들의 z-score 평균이며, 2 이상이면 다른 샘플보다 그 조직의 유전자가 뚜렷하게 높다는 뜻입니다.
+
+```{r}
+#| label: contamination
+#| fig-width: 9
+#| fig-height: 4
+#| fig-cap: "샘플별 피부·지방 유전자 점수. 점선(z = 2)을 넘는 샘플은 해당 조직이 섞였을 가능성이 있다."
+markers <- list(
+  "피부" = c("KRT10", "KRT1", "DSP", "PERP", "SPINK5", "DSC3", "PKP1", "EVPL", "TRIM29"),
+  "지방" = c("LEP", "PLIN1", "CIDEA", "CIDEC", "SCD", "RBP4")
+)
+z <- t(scale(t(logcpm)))
+score_df <- do.call(rbind, lapply(names(markers), function(k) {
+  g <- intersect(markers[[k]], rownames(z))
+  data.frame(sample = colnames(z), tissue = k, score = colMeans(z[g, , drop = FALSE]))
+}))
+score_df$group <- meta$group[match(score_df$sample, meta$sample)]
+score_df$sample_num <- as.integer(gsub("\\D", "", score_df$sample))
+flagged <- unique(score_df$sample[score_df$score > 2])
+
+ggplot(score_df, aes(reorder(factor(sample_num), sample_num), score, fill = group)) +
+  geom_col() +
+  geom_hline(yintercept = 2, linetype = "dashed", colour = "grey40") +
+  facet_wrap(~ tissue, ncol = 1) +
+  scale_fill_manual(values = setNames(c("#0072B2", "#D55E00"), c(control, case))) +
+  labs(x = "샘플 번호", y = "평균 z-score", fill = NULL) +
+  theme_bw(base_size = 11) + theme(legend.position = "top", panel.grid.minor = element_blank())
+```
+
+```{r}
+#| include: false
+flag_tbl <- aggregate(tissue ~ sample, data = score_df[score_df$score > 2, ], paste, collapse = ", ")
+flag_tbl$group <- meta$group[match(flag_tbl$sample, meta$sample)]
+flag_tbl <- flag_tbl[order(as.integer(gsub("\\D", "", flag_tbl$sample))), ]
+```
+
+점수가 2를 넘는 샘플은 **`r nrow(flag_tbl)`개**이고 모두 `r paste(unique(flag_tbl$group), collapse = ", ")` 그룹입니다:
+`r paste(sprintf("%s (%s)", flag_tbl$sample, flag_tbl$tissue), collapse = ", ")`.
+ORA 에서도 증가 목록은 "Keratinization", "intermediate filament" 처럼 근육과 무관한 기능으로 나옵니다.
+
+![](assets/results/ora_Reactome_dotplot.png){width=75%}
+
+**해석**: 근육 생검 바늘이 지나가며 **피부나 지방 조직이 일부 섞였을 가능성**이 있습니다.
+이 증가 신호는 근감소증의 생물학이라기보다 샘플 채취 과정의 영향일 수 있으며, [5장](#sensitivity)에서 이를 검증합니다.
+
+![대표 DEG 의 그룹별 실제 값. 몇몇 샘플만 매우 높은 유전자는 평균 차이가 커 보여도 대부분 샘플에서는 차이가 없다.](assets/results/boxplot_top_genes.png)
+
+## 4. 기능 분석 {#gsea}
+
+### GSEA (MSigDB Hallmark)
+
+![](assets/results/gsea_hallmark_nes.png){width=85%}
+
+```{r}
+#| label: gsea-table
+#| echo: false
+g <- gsea[gsea$padj < cfg$enrichment$p_cutoff, c("pathway", "NES", "padj", "size", "leading_edge")]
+g$pathway <- pretty_pw(g$pathway)
+g$leading_edge <- vapply(strsplit(g$leading_edge, ","), function(x) paste(head(x, 8), collapse = ", "), "")
+datatable(g, rownames = FALSE,
+          colnames = c("유전자 묶음", "NES", "조정 p", "유전자 수", "변화를 이끈 유전자 (상위 8개)"),
+          options = list(pageLength = 15, dom = "t", order = list(list(2, "asc")))) |>
+  formatSignif("padj", 3) |> formatRound("NES", 2)
+```
+
+![](assets/results/gsea_top_pathway.png){width=85%}
+
+OXPHOS 유전자 `r ox$size`개의 순위가 **감소 쪽 끝에 빽빽하게** 몰려 있습니다(NES `r sprintf("%.2f", ox$NES)`).
+하나하나의 변화는 작지만 에너지 생산에 관여하는 유전자 전체가 함께 줄었다는 뜻입니다.
+감소를 주도한 유전자에는 복합체 I(NDUFS8, NDUFB8), 복합체 III(CYC1, UQCRB), 복합체 IV(COX8A, COX10),
+ATP 합성효소(ATP5MC3, ATP5MG) 등 **전자전달계 전 구간**이 포함됩니다.
+
+### ORA 실행 상태
+
+```{r}
+#| echo: false
+knitr::kable(status, col.names = c("분석", "결과"))
+```
+
+모든 ORA 결과는 `results/04_enrichment/enrichment_results.xlsx` 에 시트별로 정리됩니다.
+
+## 5. 결과가 믿을 만한지 확인하기 {#sensitivity}
+
+조직 혼입이 의심되는 샘플 `r nrow(flag_tbl)`개(`r paste(flag_tbl$sample, collapse = ", ")`)를 빼고 같은 분석을 다시 했습니다.
+
+```{r}
+#| label: sensitivity
+#| cache: true
+#| code-summary: "코드 보기 (edgeR + fgsea 재분석)"
+suppressPackageStartupMessages({ library(edgeR); library(fgsea); library(msigdbr) })
+
+rerun <- function(drop) {
+  keep <- setdiff(colnames(counts_all), drop)
+  grp <- factor(meta$group[match(keep, meta$sample)], levels = c(control, case))
+  y <- DGEList(as.matrix(counts_all[, keep]), group = grp)
+  y <- y[filterByExpr(y, group = grp), , keep.lib.sizes = FALSE]
+  y <- calcNormFactors(y)
+  design <- model.matrix(~ grp)
+  y <- estimateDisp(y, design)
+  tab <- topTags(glmQLFTest(glmQLFit(y, design, robust = TRUE), coef = 2), n = Inf)$table
+  ranks <- sign(tab$logFC) * -log10(tab$PValue) + tab$logFC * 1e-4
+  names(ranks) <- rownames(tab)
+  h <- msigdbr(species = "Homo sapiens", collection = "H")
+  set.seed(100)
+  fg <- suppressWarnings(fgsea(split(h$gene_symbol, h$gs_name), sort(ranks, decreasing = TRUE),
+                               minSize = 15, maxSize = 500, eps = 0))
+  o <- fg[fg$pathway == "HALLMARK_OXIDATIVE_PHOSPHORYLATION", ]
+  p <- tab[[cfg$deg$p_column]]
+  c(samples = length(keep),
+    up = sum(p < cfg$deg$p_cutoff & tab$logFC >= cfg$deg$logfc_cutoff),
+    down = sum(p < cfg$deg$p_cutoff & tab$logFC <= -cfg$deg$logfc_cutoff),
+    nes = o$NES, padj = o$padj)
+}
+sens <- rerun(flag_tbl$sample)
+```
+
+| 항목 | 전체 `r nrow(meta)` 샘플 | `r nrow(flag_tbl)`개 제외 (`r sens[["samples"]]` 샘플) |
+|---|---:|---:|
+| 탐색용 DEG 증가 / 감소 | `r n_up` / `r n_down` | `r sens[["up"]]` / `r sens[["down"]]` |
+| GSEA OXPHOS NES | `r sprintf("%.2f", ox$NES)` | `r sprintf("%.2f", sens[["nes"]])` |
+| GSEA OXPHOS 조정 p | `r sci(ox$padj)` | `r sci(sens[["padj"]])` |
+
+- **증가 DEG 는 `r n_up` → `r sens[["up"]]`개로 크게 줄었습니다** → 대부분 소수 샘플이 만든 신호였습니다.
+- **OXPHOS 감소는 거의 그대로입니다** → 특정 샘플 때문이 아니라 그룹 전체의 특징입니다.
+
+## 6. 결론
+
+1. 근감소증 근육에서는 **미토콘드리아 에너지 생산 기능이 전반적으로 감소**해 있습니다.
+   원 논문([Migliavacca *et al.*, 2019, *Nat Commun*](https://doi.org/10.1038/s41467-019-13694-1))이 보고한
+   "산화적 인산화 저하, PGC-1α/ERRα 신호 감소"와 일치하며, 이 파이프라인으로 독립적으로 재현했습니다.
+2. 이 변화는 **개별 유전자 검정으로는 보이지 않고 유전자 묶음 분석(GSEA)으로 드러납니다.**
+3. 느슨한 기준의 증가 유전자는 **조직 혼입에 민감**하므로 해석에 주의가 필요합니다.
+
+## 7. 한계와 다음 단계
+
+- 표본이 `r nrow(meta)`명이고 한 코호트(중국계 남성)뿐이라 일반화에 한계가 있습니다.
+  → 다른 코호트(예: GSE167186)를 설정 파일에 추가하면 배치 보정과 함께 통합 분석할 수 있습니다.
+- 조직 혼입 여부는 표지 유전자로 추정한 것입니다. 세포 구성 추정(deconvolution)으로 정량적으로 확인할 수 있습니다.
+- 예제 `metadata.tsv` 에는 그룹 정보만 담았습니다. GEO 에는 나이도 있으므로, 공변량을 모델에 추가하는 기능이 다음 개선 과제입니다.
+
+## 재현 방법
+
+```bash
+conda env create -f environment.yml && conda activate rnaseq-analysis
+bash workflow/run_pipeline.sh   # 분석 (약 1분)
+quarto render site              # 이 보고서
+```

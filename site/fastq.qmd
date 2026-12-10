@@ -1,11 +1,12 @@
-# FASTQ 전처리 가이드: 원시 서열 → count 표
-
-> R 파이프라인의 입력(count 표)을 sequencing 원시 파일(FASTQ)에서 직접 만드는 방법입니다.
-> 공개 데이터처럼 count 표가 이미 있다면 이 단계는 건너뛰어도 됩니다.
+---
+title: "FASTQ 전처리"
+subtitle: "원시 서열 파일에서 count 표 만들기 (STAR + RSEM)"
+---
 
 ## 전체 흐름
 
-```mermaid
+```{mermaid}
+%%| echo: false
 flowchart LR
     R["참조 유전체<br/>genome.fa + genes.gtf"] -->|build_index.sh<br/>한 번만| I["인덱스"]
     F["샘플별 FASTQ<br/>R1 + R2"] -->|align_and_quantify.sh<br/>샘플마다| Q["샘플별<br/>genes.results"]
